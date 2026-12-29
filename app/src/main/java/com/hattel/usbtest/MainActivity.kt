@@ -1,6 +1,10 @@
 package com.hattel.usbtest
 
 import android.app.Activity
+import android.content.res.ColorStateList
+import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -43,20 +47,49 @@ class MainActivity : Activity() {
         usbManager = getSystemService(Context.USB_SERVICE) as UsbManager
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(24, 24, 24, 24)
+            setPadding(20, 20, 20, 28)
+            setBackgroundColor(Color.rgb(243, 246, 250))
         }
         val title = TextView(this).apply {
-            text = "ابزار ارتباطی پروگرامر Hattel"
-            textSize = 22f
+            text = "HATTEL POCKET"
+            textSize = 25f
+            typeface = Typeface.create("sans-serif-black", Typeface.BOLD)
+            setTextColor(Color.WHITE)
             gravity = Gravity.CENTER
+            setPadding(12, 24, 12, 4)
+        }
+        val subtitle = TextView(this).apply {
+            text = "مرکز شناسایی و برنامه‌ریزی میکروکنترلرها"
+            textSize = 15f
+            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+            setTextColor(Color.rgb(219, 231, 248))
+            gravity = Gravity.CENTER
+            setPadding(12, 0, 12, 20)
+        }
+        val header = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            background = GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(20, 38, 61), Color.rgb(37, 99, 235))
+            ).apply { cornerRadius = 28f }
+            addView(title)
+            addView(subtitle)
         }
         output = TextView(this).apply { textSize = 15f; setTextIsSelectable(true) }
         scanButton = Button(this).apply {
-            text = "جست‌وجوی USB"
+            text = "جست‌وجوی پروگرامر USB"
+            isAllCaps = false
+            textSize = 15f
+            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+            backgroundTintList = ColorStateList.valueOf(Color.rgb(37, 99, 235))
+            setTextColor(Color.WHITE)
             setOnClickListener { scanDevices() }
         }
         closeButton = Button(this).apply {
             text = "قطع اتصال"
+            isAllCaps = false
+            textSize = 14f
             setOnClickListener {
                 closePort()
                 log("پورت بسته شد.")
@@ -64,6 +97,8 @@ class MainActivity : Activity() {
         }
         statusButton = Button(this).apply {
             text = "بررسی ارتباط کنترلر (بدون پروگرام)"
+            isAllCaps = false
+            textSize = 14f
             isEnabled = false
             setOnClickListener { checkController() }
         }
@@ -77,10 +112,43 @@ class MainActivity : Activity() {
             textSize = 15f
             setPadding(8, 8, 8, 16)
         }
-        root.addView(title)
-        root.addView(scanButton)
-        root.addView(closeButton)
-        root.addView(statusButton)
+        root.addView(header, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 18 })
+        root.addView(scanButton, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 6 })
+        root.addView(closeButton, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 6 })
+        root.addView(statusButton, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 16 })
+
+        val catalogueCard = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(18, 16, 18, 16)
+            background = GradientDrawable().apply {
+                setColor(Color.WHITE)
+                cornerRadius = 22f
+                setStroke(1, Color.rgb(226, 232, 240))
+            }
+        }
+        val catalogueHeading = TextView(this).apply {
+            text = "خانواده‌های میکروکنترلر"
+            textSize = 19f
+            typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
+            setTextColor(Color.rgb(23, 43, 77))
+            setPadding(0, 0, 0, 8)
+        }
+        catalogueCard.addView(catalogueHeading)
+        MicrocontrollerCatalog.targets.forEach { target ->
+            val item = TextView(this).apply {
+                text = "${target.family}\nمدل‌ها: ${target.models}\nرابط: ${target.interfaceName}\nقابلیت‌ها: ${target.operations}\nوضعیت اپ: ${target.status}"
+                textSize = 13.5f
+                typeface = Typeface.create("sans-serif", Typeface.NORMAL)
+                setTextColor(Color.rgb(51, 65, 85))
+                setPadding(0, 10, 0, 12)
+            }
+            catalogueCard.addView(item)
+            val divider = android.view.View(this).apply {
+                setBackgroundColor(Color.rgb(226, 232, 240))
+            }
+            catalogueCard.addView(divider, LinearLayout.LayoutParams(-1, 1))
+        }
+        root.addView(catalogueCard, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 18 })
         root.addView(timerCategory)
         root.addView(ne555Entry)
         val calculatorTitle = TextView(this).apply {
@@ -121,10 +189,32 @@ class MainActivity : Activity() {
         root.addView(capField)
         root.addView(calculateButton)
         root.addView(calculationResult)
-        val scroll = ScrollView(this)
-        scroll.addView(output)
-        root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
-        setContentView(root)
+        val logCard = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(14, 12, 14, 12)
+            background = GradientDrawable().apply {
+                setColor(Color.WHITE)
+                cornerRadius = 18f
+                setStroke(1, Color.rgb(226, 232, 240))
+            }
+        }
+        val logTitle = TextView(this).apply {
+            text = "گزارش ارتباط و عملیات"
+            textSize = 16f
+            typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
+            setTextColor(Color.rgb(23, 43, 77))
+            setPadding(0, 0, 0, 8)
+        }
+        output.typeface = Typeface.create("sans-serif", Typeface.NORMAL)
+        output.setTextColor(Color.rgb(51, 65, 85))
+        logCard.addView(logTitle)
+        logCard.addView(output)
+        root.addView(logCard, LinearLayout.LayoutParams(-1, -2).apply { topMargin = 14 })
+        val page = ScrollView(this).apply {
+            isFillViewport = true
+            addView(root)
+        }
+        setContentView(page)
         registerReceiver(permissionReceiver, IntentFilter(permissionAction))
         log("کابل OTG و پروگرامر را وصل کنید، سپس جست‌وجوی USB را بزنید.\nپس از اتصال می‌توانید وضعیت خود کنترلر Hattel را بررسی کنید؛ این تست به آی‌سی داخل سوکت فرمان پروگرام نمی‌دهد.")
     }
