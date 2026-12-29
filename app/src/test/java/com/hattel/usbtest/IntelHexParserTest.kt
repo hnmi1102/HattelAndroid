@@ -43,6 +43,15 @@ class IntelHexParserTest {
     }
 
     @Test
+    fun parsesStartSegmentAndStartLinearAddressRecords() {
+        val image = IntelHexParser.parse(
+            ":0400000312345678E5\n:0400000500001234B1\n:00000001FF"
+        )
+        assertEquals(0x179B8L, image.startSegmentAddress)
+        assertEquals(0x1234L, image.startLinearAddress)
+    }
+
+    @Test
     fun rejectsBadChecksumAndMissingEof() {
         assertThrows(IllegalArgumentException::class.java) {
             IntelHexParser.parse(":0401000001020304F0\n:00000001FF")
