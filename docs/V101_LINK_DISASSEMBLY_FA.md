@@ -460,3 +460,21 @@ opcode, register, value
 5. یک batch نهایی از فرمان‌های `A2/A3` برای تنظیم دوبارهٔ خطوط ارسال می‌شود.
 
 پس حتی با داشتن نگاشت پایه‌های ATmega16، باید ساختار دقیق pin descriptorها و مقادیر هر مرحله استخراج شود؛ نمی‌توان صرفاً شش خط MOSI/MISO/SCK/RESET/VCC/GND را با چند فرمان ثابت جایگزین کرد.
+
+
+## استخراج ATDF مربوط به ATmega16A از V101
+
+فایل embedded `devices/atmega16a.atdf.gz` از V101 باز و XML آن بررسی شد. مشخصات ثبت‌شده در این فایل:
+
+- Signature: `1E 94 03`
+- Flash: `0x4000` بایت (16 KiB)
+- Flash page size: `0x80` بایت
+- EEPROM: `0x0200` بایت (512 بایت)
+- EEPROM page size: `0x04` بایت
+- Fuse address space: دو بایت
+- Lockbits: یک بایت
+- پکیج PDIP40 نیز در variants این ATDF وجود دارد.
+
+### محدودیت نام قطعه
+
+در V101 فایل pinout جداگانهٔ `atmega16.pinout.txt` وجود دارد، اما ATDF مستقلی با نام `atmega16.atdf.gz` در دادهٔ فشردهٔ قابل استخراج پیدا نشد؛ ATDF موجود با نام `atmega16a.atdf.gz` است. بنابراین این مشخصات مستقیماً برای ATmega16A مستندند. یکسان‌بودن alias و تمام جزئیات حافظه/فیوز بین ATmega16 و ATmega16A باید از registry یا دیتاشیت همان قطعه تأیید شود؛ فعلاً این اندازه‌ها در کد اجرایی Android به ATmega16 تعمیم داده نشده‌اند.
