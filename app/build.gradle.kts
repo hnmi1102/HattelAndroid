@@ -9,8 +9,8 @@ android {
         applicationId = "com.hattel.usbtest"
         minSdk = 23
         targetSdk = 28
-        versionCode = 8
-        versionName = "1.7-hnmi-monochrome"
+        versionCode = 9
+        versionName = "1.8-atmega16-offline-lab"
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
