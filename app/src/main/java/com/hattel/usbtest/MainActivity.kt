@@ -113,14 +113,11 @@ class MainActivity : Activity() {
             setPadding(20, 16, 20, 14)
             setBackgroundColor(ink)
         }
-        val mark = TextView(this).apply {
-            text = "▦"
-            textSize = 34f
-            typeface = Typeface.create("sans-serif-black", Typeface.BOLD)
-            setTextColor(white)
-            gravity = Gravity.CENTER
+        val mark = android.widget.ImageView(this).apply {
+            setImageResource(R.drawable.ic_hnmi)
+            scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
             background = GradientDrawable().apply {
-                setColor(Color.rgb(34, 34, 39))
+                setColor(Color.rgb(20, 20, 23))
                 cornerRadius = 16f
                 setStroke(1, border)
             }
