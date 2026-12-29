@@ -13,6 +13,7 @@ import android.content.IntentFilter
 import android.hardware.usb.UsbDevice
 import android.hardware.usb.UsbManager
 import android.os.Bundle
+import android.os.Build
 import android.view.Gravity
 import android.widget.Button
 import android.widget.EditText
@@ -39,7 +40,12 @@ class MainActivity : Activity() {
     private val permissionReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             if (intent.action != permissionAction) return
-            val device = intent.getParcelableExtra<UsbDevice>(UsbManager.EXTRA_DEVICE)
+            val device: UsbDevice? = if (Build.VERSION.SDK_INT >= 33) {
+                intent.getParcelableExtra(UsbManager.EXTRA_DEVICE, UsbDevice::class.java)
+            } else {
+                @Suppress("DEPRECATION")
+                intent.getParcelableExtra(UsbManager.EXTRA_DEVICE)
+            }
             if (intent.getBooleanExtra(UsbManager.EXTRA_PERMISSION_GRANTED, false) && device != null) {
                 connect(device)
             } else log("مجوز USB داده نشد.")
@@ -50,11 +56,11 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         usbManager = getSystemService(Context.USB_SERVICE) as UsbManager
 
-        val ink = Color.rgb(10, 10, 12)
-        val panel = Color.rgb(25, 25, 29)
-        val border = Color.rgb(58, 58, 64)
-        val white = Color.rgb(246, 246, 248)
-        val muted = Color.rgb(165, 165, 173)
+        val ink = Color.rgb(247, 247, 249)
+        val panel = Color.rgb(255, 255, 255)
+        val border = Color.rgb(230, 230, 235)
+        val white = Color.rgb(25, 26, 32)
+        val muted = Color.rgb(112, 114, 124)
 
         fun card(): LinearLayout = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -79,7 +85,7 @@ class MainActivity : Activity() {
             textSize = 14f
             typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
             setTextColor(white)
-            backgroundTintList = ColorStateList.valueOf(Color.rgb(48, 48, 54))
+            backgroundTintList = ColorStateList.valueOf(Color.rgb(235, 105, 35))
             minHeight = (52 * resources.displayMetrics.density).toInt()
             setOnClickListener { onClick() }
         }
@@ -117,7 +123,7 @@ class MainActivity : Activity() {
             setImageResource(R.drawable.ic_hnmi)
             scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
             background = GradientDrawable().apply {
-                setColor(Color.rgb(20, 20, 23))
+                setColor(Color.rgb(242, 242, 245))
                 cornerRadius = 16f
                 setStroke(1, border)
             }
@@ -172,6 +178,7 @@ class MainActivity : Activity() {
                             val picker = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
                                 addCategory(Intent.CATEGORY_OPENABLE)
                                 type = "*/*"
+                                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                             }
                             startActivityForResult(picker, REQUEST_HEX_FILE)
                         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = 12 })
@@ -200,6 +207,7 @@ class MainActivity : Activity() {
                         val picker = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
                             addCategory(Intent.CATEGORY_OPENABLE)
                             type = "*/*"
+                            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                         }
                         startActivityForResult(picker, REQUEST_HEX_FILE)
                     }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = 14 })
@@ -312,7 +320,7 @@ class MainActivity : Activity() {
         val nav = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             setPadding(8, 8, 8, 8)
-            setBackgroundColor(Color.rgb(20, 20, 23))
+            setBackgroundColor(Color.rgb(255, 255, 255))
         }
         listOf("home" to "خانه", "lab" to "آزمایشگاه", "parts" to "قطعات", "features" to "قابلیت‌ها", "avr" to "AVR").forEach { (key, title) ->
             val b = TextView(this).apply {
@@ -328,7 +336,12 @@ class MainActivity : Activity() {
         root.addView(nav)
         setContentView(root)
         showPage("home")
-        registerReceiver(permissionReceiver, IntentFilter(permissionAction))
+        if (Build.VERSION.SDK_INT >= 33) {
+            registerReceiver(permissionReceiver, IntentFilter(permissionAction), Context.RECEIVER_NOT_EXPORTED)
+        } else {
+            @Suppress("DEPRECATION")
+            registerReceiver(permissionReceiver, IntentFilter(permissionAction))
+        }
         log("به HNMI خوش آمدید. پروگرامر را با OTG متصل کنید و جست‌وجوی USB را بزنید.\nتوجه: بررسی کنترلر با شناسایی آی‌سی داخل سوکت متفاوت است.")
     }
 
