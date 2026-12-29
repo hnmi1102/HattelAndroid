@@ -161,8 +161,10 @@ class MainActivity : Activity() {
             addView(label(description, 12.5f, muted))
         }
 
+        var refreshNavigation: ((String) -> Unit)? = null
         lateinit var showPage: (String) -> Unit
         showPage = { page ->
+            refreshNavigation?.invoke(page)
             // These controls are shared across pages; detach them before rebuilding
             // the home view so navigating away and back cannot cause "already has a parent".
             listOf(scanButton, statusButton, closeButton, output).forEach { view ->
@@ -369,16 +371,27 @@ class MainActivity : Activity() {
             setBackgroundColor(Color.rgb(255, 255, 255))
             elevation = 12f
         }
-        listOf("home" to "خانه", "lab" to "آزمایشگاه", "parts" to "قطعات", "features" to "قابلیت‌ها", "avr" to "AVR").forEach { (key, title) ->
-            val b = TextView(this).apply {
+        val navItems = linkedMapOf<String, TextView>()
+        listOf("home" to "خانه", "lab" to "آزمایشگاه", "parts" to "قطعات", "features" to "امکانات", "avr" to "AVR").forEach { (key, title) ->
+            val item = TextView(this).apply {
                 text = title
                 textSize = 12f
                 gravity = Gravity.CENTER
-                setTextColor(white)
-                setPadding(4, 12, 4, 12)
+                setTextColor(muted)
+                setPadding(4, 13, 4, 13)
+                isFocusable = true
+                isClickable = true
+                contentDescription = "رفتن به بخش $title"
                 setOnClickListener { showPage(key) }
             }
-            nav.addView(b, LinearLayout.LayoutParams(0, -2, 1f))
+            navItems[key] = item
+            nav.addView(item, LinearLayout.LayoutParams(0, -2, 1f))
+        }
+        refreshNavigation = { selected ->
+            navItems.forEach { (key, item) ->
+                item.setTextColor(if (key == selected) Color.rgb(235, 105, 35) else muted)
+                item.typeface = Typeface.create("sans-serif-medium", if (key == selected) Typeface.BOLD else Typeface.NORMAL)
+            }
         }
         root.addView(nav)
         setContentView(root)
