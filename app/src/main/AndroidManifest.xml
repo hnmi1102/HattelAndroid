@@ -1,6 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-feature android:name="android.hardware.usb.host" android:required="false" />
-    <application android:theme="@style/HattelTheme" android:label="Hattel Pocket" android:usesCleartextTraffic="false">
+    <application android:theme="@style/HattelTheme" android:label="HNMI" android:icon="@drawable/ic_hnmi" android:usesCleartextTraffic="false">
         <activity android:name=".MainActivity" android:exported="true">
             <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
         </activity>
