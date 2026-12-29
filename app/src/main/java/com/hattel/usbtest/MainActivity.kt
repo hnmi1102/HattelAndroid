@@ -49,264 +49,259 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         usbManager = getSystemService(Context.USB_SERVICE) as UsbManager
+
+        val ink = Color.rgb(10, 10, 12)
+        val panel = Color.rgb(25, 25, 29)
+        val border = Color.rgb(58, 58, 64)
+        val white = Color.rgb(246, 246, 248)
+        val muted = Color.rgb(165, 165, 173)
+
+        fun card(): LinearLayout = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(18, 16, 18, 16)
+            background = GradientDrawable().apply {
+                setColor(panel)
+                cornerRadius = 24f
+                setStroke(1, border)
+            }
+        }
+        fun label(text: String, size: Float = 14f, color: Int = white, bold: Boolean = false): TextView =
+            TextView(this).apply {
+                this.text = text
+                textSize = size
+                setTextColor(color)
+                typeface = Typeface.create(if (bold) "sans-serif-medium" else "sans-serif", if (bold) Typeface.BOLD else Typeface.NORMAL)
+                setPadding(0, 4, 0, 6)
+            }
+        fun action(text: String, onClick: () -> Unit): Button = Button(this).apply {
+            this.text = text
+            isAllCaps = false
+            textSize = 14f
+            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+            setTextColor(white)
+            backgroundTintList = ColorStateList.valueOf(Color.rgb(48, 48, 54))
+            minHeight = (52 * resources.displayMetrics.density).toInt()
+            setOnClickListener { onClick() }
+        }
+        fun divider(): android.view.View = android.view.View(this).apply {
+            setBackgroundColor(border)
+        }
+
+        output = TextView(this).apply {
+            textSize = 13f
+            setTextColor(white)
+            typeface = Typeface.create("sans-serif", Typeface.NORMAL)
+            setTextIsSelectable(true)
+        }
+        scanButton = action("جست‌وجوی پروگرامر USB") { scanDevices() }
+        closeButton = action("قطع اتصال USB") {
+            closePort()
+            log("اتصال سریال بسته شد.")
+        }
+        statusButton = action("بررسی ارتباط کنترلر Hattel") { checkController() }.apply {
+            isEnabled = false
+            alpha = 0.45f
+        }
+
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(20, 20, 20, 28)
-            setBackgroundColor(Color.rgb(243, 246, 250))
-        }
-        val title = TextView(this).apply {
-            text = "HATTEL POCKET"
-            textSize = 25f
-            typeface = Typeface.create("sans-serif-black", Typeface.BOLD)
-            setTextColor(Color.WHITE)
-            gravity = Gravity.CENTER
-            setPadding(12, 24, 12, 4)
-        }
-        val subtitle = TextView(this).apply {
-            text = "مرکز شناسایی و برنامه‌ریزی میکروکنترلرها"
-            textSize = 15f
-            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
-            setTextColor(Color.rgb(219, 231, 248))
-            gravity = Gravity.CENTER
-            setPadding(12, 0, 12, 20)
+            setBackgroundColor(ink)
         }
         val header = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(20, 16, 20, 14)
+            setBackgroundColor(ink)
+        }
+        val mark = TextView(this).apply {
+            text = "▦"
+            textSize = 34f
+            typeface = Typeface.create("sans-serif-black", Typeface.BOLD)
+            setTextColor(white)
             gravity = Gravity.CENTER
-            background = GradientDrawable(
-                GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.rgb(20, 38, 61), Color.rgb(37, 99, 235))
-            ).apply { cornerRadius = 28f }
-            addView(title)
-            addView(subtitle)
+            background = GradientDrawable().apply {
+                setColor(Color.rgb(34, 34, 39))
+                cornerRadius = 16f
+                setStroke(1, border)
+            }
+            val p = (54 * resources.displayMetrics.density).toInt()
+            layoutParams = LinearLayout.LayoutParams(p, p).apply { marginEnd = 14 }
         }
-        output = TextView(this).apply { textSize = 15f; setTextIsSelectable(true) }
-        scanButton = Button(this).apply {
-            text = "جست‌وجوی پروگرامر USB"
-            isAllCaps = false
-            textSize = 15f
-            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
-            backgroundTintList = ColorStateList.valueOf(Color.rgb(37, 99, 235))
-            setTextColor(Color.WHITE)
-            setOnClickListener { scanDevices() }
+        val brand = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        brand.addView(label("HNMI", 26f, white, true))
+        brand.addView(label("HARDWARE  ·  PROGRAMMER  ·  ANALYZER", 9.5f, muted, true))
+        header.addView(mark)
+        header.addView(brand)
+        root.addView(header)
+
+        val content = android.widget.FrameLayout(this).apply {
+            layoutParams = LinearLayout.LayoutParams(-1, 0, 1f)
         }
-        closeButton = Button(this).apply {
-            text = "قطع اتصال"
-            isAllCaps = false
-            textSize = 14f
-            setOnClickListener {
-                closePort()
-                log("پورت بسته شد.")
+        root.addView(content)
+
+        fun scrollPage(builder: LinearLayout.() -> Unit): ScrollView {
+            val body = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(18, 10, 18, 22)
+                builder()
+            }
+            return ScrollView(this).apply {
+                isFillViewport = true
+                addView(body)
             }
         }
-        statusButton = Button(this).apply {
-            text = "بررسی ارتباط کنترلر (بدون پروگرام)"
-            isAllCaps = false
-            textSize = 14f
-            isEnabled = false
-            setOnClickListener { checkController() }
+        fun sectionCard(title: String, description: String): LinearLayout = card().apply {
+            addView(label(title, 17f, white, true))
+            addView(label(description, 12.5f, muted))
         }
-        val timerCategory = TextView(this).apply {
-            text = "دسته قطعات: آی‌سی‌های تایمر"
-            textSize = 18f
-            setPadding(0, 20, 0, 4)
-        }
-        val ne555Entry = TextView(this).apply {
-            text = "NE555P — تایمر 555، بسته‌بندی DIP-8\nوضعیت: به فهرست قطعات اضافه شد؛ تست و تشخیص سخت‌افزاری هنوز فعال نشده است."
-            textSize = 15f
-            setPadding(8, 8, 8, 16)
-        }
-        root.addView(header, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 18 })
-        root.addView(scanButton, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 6 })
-        root.addView(closeButton, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 6 })
-        root.addView(statusButton, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 16 })
 
-        val hexButton = Button(this).apply {
-            text = "انتخاب و اعتبارسنجی فایل Firmware (Intel HEX)"
-            isAllCaps = false
-            textSize = 14f
-            setOnClickListener {
-                val picker = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
-                    addCategory(Intent.CATEGORY_OPENABLE)
-                    type = "*/*"
+        lateinit var showPage: (String) -> Unit
+        showPage = { page ->
+            content.removeAllViews()
+            val view = when (page) {
+                "home" -> scrollPage {
+                    addView(sectionCard("ابزار مهندسی الکترونیک", "شناسایی، بررسی و برنامه‌ریزی قطعات؛ با نمایش شفاف قابلیت‌های فعال و در دست توسعه."), LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 14 })
+                    addView(label("عملیات اصلی", 16f, white, true))
+                    addView(scanButton, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 8; topMargin = 8 })
+                    addView(statusButton, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 8 })
+                    addView(closeButton, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 14 })
+                    addView(action("انتخاب و بررسی فایل Firmware  ·  Intel HEX") {
+                        val picker = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                            addCategory(Intent.CATEGORY_OPENABLE)
+                            type = "*/*"
+                        }
+                        startActivityForResult(picker, REQUEST_HEX_FILE)
+                    }, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 14 })
+                    addView(sectionCard("وضعیت فعلی", "اتصال USB و بررسی کنترلر در دسترس است. خواندن Signature واقعی و عملیات حافظه هنوز در مرحله توسعه پروتکل هستند."), LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 14 })
+                    val logCard = card()
+                    logCard.addView(label("گزارش عملیات", 16f, white, true))
+                    logCard.addView(output)
+                    addView(logCard, LinearLayout.LayoutParams(-1, -2))
                 }
-                startActivityForResult(picker, REQUEST_HEX_FILE)
+                "parts" -> scrollPage {
+                    addView(label("کتابخانه قطعات", 21f, white, true))
+                    addView(label("خانواده‌ها را انتخاب کن تا مدل‌ها، حافظه، رابط و سطح پشتیبانی را جداگانه ببینی.", 13f, muted))
+                    MicrocontrollerCatalog.targets.forEach { target ->
+                        val item = sectionCard(target.family, "مدل‌ها: ${target.models}\nرابط: ${target.interfaceName}\nوضعیت: ${target.status}")
+                        item.isClickable = true
+                        item.setOnClickListener { showPage("detail:${target.family}") }
+                        item.background = GradientDrawable().apply { setColor(panel); cornerRadius = 22f; setStroke(1, border) }
+                        addView(item, LinearLayout.LayoutParams(-1, -2).apply { topMargin = 10 })
+                    }
+                    val avr = sectionCard("پایگاه شناسه AVR", "شناسه‌های مرجع و ظرفیت حافظه برای مدل‌های شناخته‌شده")
+                    avr.setOnClickListener { showPage("avr") }
+                    avr.isClickable = true
+                    addView(avr, LinearLayout.LayoutParams(-1, -2).apply { topMargin = 10 })
+                    val legacy = sectionCard("خانواده 8051 سریال", "AT89S51 / AT89S52 / AT89S53 و مشخصات حافظه")
+                    legacy.setOnClickListener { showPage("8051") }
+                    legacy.isClickable = true
+                    addView(legacy, LinearLayout.LayoutParams(-1, -2).apply { topMargin = 10 })
+                    val timer = sectionCard("قطعات تایمر", "NE555 و محاسبه‌گر مدار Astable")
+                    timer.setOnClickListener { showPage("ne555") }
+                    timer.isClickable = true
+                    addView(timer, LinearLayout.LayoutParams(-1, -2).apply { topMargin = 10 })
+                }
+                "features" -> scrollPage {
+                    addView(label("قابلیت‌های HNMI", 21f, white, true))
+                    addView(label("وضعیت هر قابلیت دقیقاً مشخص شده؛ موارد برنامه‌ریزی‌نشده به‌عنوان قابلیت فعال نمایش داده نمی‌شوند.", 13f, muted))
+                    val rows = listOf(
+                        "اتصال USB و FTDI" to "فعال · شناسایی مبدل و بازکردن پورت سریال",
+                        "بررسی کنترلر Hattel" to "فعال · فقط تبادل وضعیت کنترلر، بدون فرمان به آی‌سی هدف",
+                        "اعتبارسنجی Intel HEX" to "فعال · ساختار، checksum، آدرس و رکورد EOF",
+                        "پایگاه Signature AVR" to "مرجع نرم‌افزاری · هنوز خواندن Signature واقعی فعال نیست",
+                        "خواندن Flash و EEPROM" to "در دست توسعه · پس از تأیید پروتکل و آزمون امن",
+                        "نوشتن و پاک‌کردن حافظه" to "غیرفعال تا تکمیل آزمون‌های ایمنی",
+                        "Fuse و Lock bits" to "فقط اطلاعات و طراحی؛ اجرای سخت‌افزاری فعال نیست",
+                        "XMEGA PDI و 8051" to "نیازمند پیاده‌سازی و اعتبارسنجی مستقل پروتکل"
+                    )
+                    rows.forEach { (name, state) ->
+                        addView(sectionCard(name, state), LinearLayout.LayoutParams(-1, -2).apply { topMargin = 10 })
+                    }
+                }
+                "avr" -> scrollPage {
+                    addView(label("مرجع AVR · شناسه و حافظه", 20f, white, true))
+                    addView(label("این جدول مرجع نرم‌افزاری است؛ مدل واقعی فقط با خواندن Signature از تراشه تأیید می‌شود.", 12.5f, muted))
+                    MicrocontrollerCatalog.commonAvrSignatures.forEach { s ->
+                        val mem = { n: Int? -> n?.let { if (it >= 1024 && it % 1024 == 0) "${it / 1024} KB" else "${it} B" } ?: "—" }
+                        addView(sectionCard(s.model, "Signature: ${s.bytes}\nFlash: ${mem(s.flashBytes)}  ·  EEPROM: ${mem(s.eepromBytes)}  ·  SRAM: ${mem(s.sramBytes)}\nصفحه Flash: ${mem(s.flashPageBytes)}  ·  صفحه EEPROM: ${mem(s.eepromPageBytes)}"), LinearLayout.LayoutParams(-1, -2).apply { topMargin = 9 })
+                    }
+                }
+                "8051" -> scrollPage {
+                    addView(label("مرجع 8051 سریال", 20f, white, true))
+                    addView(label("اطلاعات حافظه از خانواده AT89S؛ این صفحه به‌تنهایی به معنی فعال بودن برنامه‌ریزی نیست.", 12.5f, muted))
+                    Legacy8051Catalog.devices.forEach { d ->
+                        addView(sectionCard(d.model, "Flash: ${d.flashBytes / 1024} KB\nRAM داخلی: ${d.internalRamBytes} B\nEEPROM داخلی: ${d.eepromBytes?.toString() ?: "ندارد"}"), LinearLayout.LayoutParams(-1, -2).apply { topMargin = 9 })
+                    }
+                }
+                "ne555" -> scrollPage {
+                    addView(label("NE555 · محاسبه‌گر Astable", 20f, white, true))
+                    addView(label("NE555 میکروکنترلر نیست؛ این ابزار فقط زمان و فرکانس مدار را محاسبه می‌کند.", 12.5f, muted))
+                    fun field(hintText: String, initial: String) = EditText(this@MainActivity).apply {
+                        hint = hintText
+                        setText(initial)
+                        setSingleLine(true)
+                        inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL
+                        setTextColor(white)
+                        setHintTextColor(muted)
+                        backgroundTintList = ColorStateList.valueOf(border)
+                    }
+                    val ra = field("RA بر حسب kΩ", "10")
+                    val rb = field("RB بر حسب kΩ", "47")
+                    val cap = field("C بر حسب µF", "100")
+                    val result = label("نتیجه محاسبه اینجا نمایش داده می‌شود.", 13f, white)
+                    addView(ra); addView(rb); addView(cap)
+                    addView(action("محاسبه زمان و فرکانس") {
+                        try {
+                            val v = Ne555AstableCalculator.calculate(
+                                ra.text.toString().toDouble() * 1000.0,
+                                rb.text.toString().toDouble() * 1000.0,
+                                cap.text.toString().toDouble() * 1e-6
+                            )
+                            result.text = "HIGH: %.3f s  ·  LOW: %.3f s\nدوره: %.3f s  ·  فرکانس: %.5f Hz\nDuty: %.1f%%".format(v.highSeconds, v.lowSeconds, v.periodSeconds, v.frequencyHz, v.outputHighDutyCycle * 100.0)
+                        } catch (_: Exception) { result.text = "مقادیر نامعتبر است؛ ورودی‌ها باید مثبت باشند." }
+                    })
+                    addView(result)
+                }
+                else -> {
+                    val family = page.removePrefix("detail:")
+                    val target = MicrocontrollerCatalog.targets.firstOrNull { it.family == family }
+                    scrollPage {
+                        addView(label(family, 21f, white, true))
+                        if (target != null) {
+                            addView(sectionCard("مدل‌های فهرست‌شده", target.models))
+                            addView(sectionCard("رابط برنامه‌ریزی", target.interfaceName))
+                            addView(sectionCard("عملیات مورد انتظار", target.operations))
+                            addView(sectionCard("وضعیت فعلی HNMI", target.status))
+                        }
+                        addView(sectionCard("محدودیت مهم", "پشتیبانی اعلام‌شدهٔ پروگرامر با قابلیت فعال در اپ یکی نیست. پیش از هر عملیات نوشتن، پروتکل و مدل دقیق تراشه باید تأیید شوند."))
+                        addView(action("بازگشت به قطعات") { showPage("parts") })
+                    }
+                }
             }
+            content.addView(view, android.widget.FrameLayout.LayoutParams(-1, -1))
         }
-        root.addView(hexButton, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 16 })
 
-        val catalogueCard = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(18, 16, 18, 16)
-            background = GradientDrawable().apply {
-                setColor(Color.WHITE)
-                cornerRadius = 22f
-                setStroke(1, Color.rgb(226, 232, 240))
+        val nav = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setPadding(8, 8, 8, 8)
+            setBackgroundColor(Color.rgb(20, 20, 23))
+        }
+        listOf("home" to "خانه", "parts" to "قطعات", "features" to "قابلیت‌ها", "avr" to "AVR").forEach { (key, title) ->
+            val b = TextView(this).apply {
+                text = title
+                textSize = 12f
+                gravity = Gravity.CENTER
+                setTextColor(white)
+                setPadding(4, 12, 4, 12)
+                setOnClickListener { showPage(key) }
             }
+            nav.addView(b, LinearLayout.LayoutParams(0, -2, 1f))
         }
-        val catalogueHeading = TextView(this).apply {
-            text = "خانواده‌های میکروکنترلر"
-            textSize = 19f
-            typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
-            setTextColor(Color.rgb(23, 43, 77))
-            setPadding(0, 0, 0, 8)
-        }
-        catalogueCard.addView(catalogueHeading)
-        MicrocontrollerCatalog.targets.forEach { target ->
-            val item = TextView(this).apply {
-                text = "${target.family}\nمدل‌ها: ${target.models}\nرابط: ${target.interfaceName}\nقابلیت‌ها: ${target.operations}\nوضعیت اپ: ${target.status}"
-                textSize = 13.5f
-                typeface = Typeface.create("sans-serif", Typeface.NORMAL)
-                setTextColor(Color.rgb(51, 65, 85))
-                setPadding(0, 10, 0, 12)
-            }
-            catalogueCard.addView(item)
-            val divider = android.view.View(this).apply {
-                setBackgroundColor(Color.rgb(226, 232, 240))
-            }
-            catalogueCard.addView(divider, LinearLayout.LayoutParams(-1, 1))
-        }
-        root.addView(catalogueCard, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 14 })
-
-        val signaturesCard = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(18, 16, 18, 16)
-            background = GradientDrawable().apply {
-                setColor(Color.WHITE)
-                cornerRadius = 22f
-                setStroke(1, Color.rgb(226, 232, 240))
-            }
-        }
-        val signaturesHeading = TextView(this).apply {
-            text = "پایگاه شناسه و حافظه AVR"
-            textSize = 18f
-            typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
-            setTextColor(Color.rgb(23, 43, 77))
-        }
-        signaturesCard.addView(signaturesHeading)
-        val signaturesNote = TextView(this).apply {
-            text = "جدول مرجع نرم‌افزاری؛ تا قبل از خواندن Signature از خود تراشه، مدل واقعی تأییدشده محسوب نمی‌شود."
-            textSize = 12f
-            setTextColor(Color.rgb(100, 116, 139))
-            setPadding(0, 4, 0, 10)
-        }
-        signaturesCard.addView(signaturesNote)
-        fun memoryLabel(bytes: Int?): String = bytes?.let {
-            if (it >= 1024 && it % 1024 == 0) "${it / 1024} KB" else "${it} B"
-        } ?: "نامشخص"
-        MicrocontrollerCatalog.commonAvrSignatures.forEach { signature ->
-            val details = TextView(this).apply {
-                text = "${signature.model}  ·  ${signature.bytes}\nFlash: ${memoryLabel(signature.flashBytes)}  |  EEPROM: ${memoryLabel(signature.eepromBytes)}  |  SRAM: ${memoryLabel(signature.sramBytes)}\nصفحه Flash: ${memoryLabel(signature.flashPageBytes)}  |  صفحه EEPROM: ${memoryLabel(signature.eepromPageBytes)}"
-                textSize = 12.5f
-                typeface = Typeface.create("sans-serif", Typeface.NORMAL)
-                setTextColor(Color.rgb(51, 65, 85))
-                setPadding(0, 8, 0, 8)
-            }
-            signaturesCard.addView(details)
-            signaturesCard.addView(android.view.View(this).apply {
-                setBackgroundColor(Color.rgb(226, 232, 240))
-            }, LinearLayout.LayoutParams(-1, 1))
-        }
-        root.addView(signaturesCard, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 14 })
-
-        val legacyCard = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(18, 16, 18, 16)
-            background = GradientDrawable().apply {
-                setColor(Color.WHITE)
-                cornerRadius = 22f
-                setStroke(1, Color.rgb(226, 232, 240))
-            }
-        }
-        legacyCard.addView(TextView(this).apply {
-            text = "پایگاه حافظه 8051 سریال"
-            textSize = 18f
-            typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
-            setTextColor(Color.rgb(23, 43, 77))
-        })
-        legacyCard.addView(TextView(this).apply {
-            text = "مشخصات حافظه از دیتاشیت؛ هنوز شناسایی واقعی یا برنامه‌ریزی این تراشه‌ها در اپ فعال نیست."
-            textSize = 12f
-            setTextColor(Color.rgb(100, 116, 139))
-            setPadding(0, 4, 0, 8)
-        })
-        Legacy8051Catalog.devices.forEach { device ->
-            legacyCard.addView(TextView(this).apply {
-                text = "${device.model}  ·  Flash: ${memoryLabel(device.flashBytes)}  ·  RAM داخلی: ${device.internalRamBytes} B  ·  EEPROM داخلی: ندارد"
-                textSize = 13f
-                setTextColor(Color.rgb(51, 65, 85))
-                setPadding(0, 7, 0, 7)
-            })
-        }
-        root.addView(legacyCard, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 18 })
-        root.addView(timerCategory)
-        root.addView(ne555Entry)
-        val calculatorTitle = TextView(this).apply {
-            text = "محاسبه‌گر مدار astable برای NE555 (فقط محاسبه، بدون اتصال سخت‌افزاری)"
-            textSize = 16f
-            setPadding(8, 12, 8, 4)
-        }
-        fun numericField(hintText: String, initial: String): EditText =
-            EditText(this).apply {
-                hint = hintText
-                setText(initial)
-                inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL
-                setSingleLine(true)
-            }
-        val raField = numericField("RA بر حسب کیلو‌اهم", "10")
-        val rbField = numericField("RB بر حسب کیلو‌اهم", "47")
-        val capField = numericField("C بر حسب میکروفاراد", "100")
-        val calculateButton = Button(this).apply { text = "محاسبه زمان و فرکانس NE555" }
-        val calculationResult = TextView(this).apply {
-            text = "مقادیر نمونه: RA=10kΩ، RB=47kΩ، C=100µF"
-            textSize = 14f
-            setPadding(8, 4, 8, 16)
-        }
-        calculateButton.setOnClickListener {
-            try {
-                val ra = raField.text.toString().trim().toDouble() * 1_000.0
-                val rb = rbField.text.toString().trim().toDouble() * 1_000.0
-                val cap = capField.text.toString().trim().toDouble() * 1e-6
-                val result = Ne555AstableCalculator.calculate(ra, rb, cap)
-                calculationResult.text = "HIGH: %.3f s | LOW: %.3f s\nدوره: %.3f s | فرکانس: %.5f Hz\nچرخه کاری HIGH: %.1f%%\nاین محاسبه نظری است و سلامت آی‌سی را تأیید نمی‌کند.".format(result.highSeconds, result.lowSeconds, result.periodSeconds, result.frequencyHz, result.outputHighDutyCycle * 100.0)
-            } catch (_: Exception) {
-                calculationResult.text = "ورودی نامعتبر است؛ هر سه مقدار باید عددی و بزرگ‌تر از صفر باشند."
-            }
-        }
-        root.addView(calculatorTitle)
-        root.addView(raField)
-        root.addView(rbField)
-        root.addView(capField)
-        root.addView(calculateButton)
-        root.addView(calculationResult)
-        val logCard = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(14, 12, 14, 12)
-            background = GradientDrawable().apply {
-                setColor(Color.WHITE)
-                cornerRadius = 18f
-                setStroke(1, Color.rgb(226, 232, 240))
-            }
-        }
-        val logTitle = TextView(this).apply {
-            text = "گزارش ارتباط و عملیات"
-            textSize = 16f
-            typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
-            setTextColor(Color.rgb(23, 43, 77))
-            setPadding(0, 0, 0, 8)
-        }
-        output.typeface = Typeface.create("sans-serif", Typeface.NORMAL)
-        output.setTextColor(Color.rgb(51, 65, 85))
-        logCard.addView(logTitle)
-        logCard.addView(output)
-        root.addView(logCard, LinearLayout.LayoutParams(-1, -2).apply { topMargin = 14 })
-        val page = ScrollView(this).apply {
-            isFillViewport = true
-            addView(root)
-        }
-        setContentView(page)
+        root.addView(nav)
+        setContentView(root)
+        showPage("home")
         registerReceiver(permissionReceiver, IntentFilter(permissionAction))
-        log("کابل OTG و پروگرامر را وصل کنید، سپس جست‌وجوی USB را بزنید.\nپس از اتصال می‌توانید وضعیت خود کنترلر Hattel را بررسی کنید؛ این تست به آی‌سی داخل سوکت فرمان پروگرام نمی‌دهد.")
+        log("به HNMI خوش آمدید. پروگرامر را با OTG متصل کنید و جست‌وجوی USB را بزنید.\nتوجه: بررسی کنترلر با شناسایی آی‌سی داخل سوکت متفاوت است.")
     }
 
     @Deprecated("Legacy activity result API used for compatibility with Activity base class")
