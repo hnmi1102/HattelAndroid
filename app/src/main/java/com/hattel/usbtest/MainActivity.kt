@@ -207,7 +207,38 @@ class MainActivity : Activity() {
                 setBackgroundColor(Color.rgb(226, 232, 240))
             }, LinearLayout.LayoutParams(-1, 1))
         }
-        root.addView(signaturesCard, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 18 })
+        root.addView(signaturesCard, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 14 })
+
+        val legacyCard = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(18, 16, 18, 16)
+            background = GradientDrawable().apply {
+                setColor(Color.WHITE)
+                cornerRadius = 22f
+                setStroke(1, Color.rgb(226, 232, 240))
+            }
+        }
+        legacyCard.addView(TextView(this).apply {
+            text = "پایگاه حافظه 8051 سریال"
+            textSize = 18f
+            typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
+            setTextColor(Color.rgb(23, 43, 77))
+        })
+        legacyCard.addView(TextView(this).apply {
+            text = "مشخصات حافظه از دیتاشیت؛ هنوز شناسایی واقعی یا برنامه‌ریزی این تراشه‌ها در اپ فعال نیست."
+            textSize = 12f
+            setTextColor(Color.rgb(100, 116, 139))
+            setPadding(0, 4, 0, 8)
+        })
+        Legacy8051Catalog.devices.forEach { device ->
+            legacyCard.addView(TextView(this).apply {
+                text = "${device.model}  ·  Flash: ${memoryLabel(device.flashBytes)}  ·  RAM داخلی: ${device.internalRamBytes} B  ·  EEPROM داخلی: ندارد"
+                textSize = 13f
+                setTextColor(Color.rgb(51, 65, 85))
+                setPadding(0, 7, 0, 7)
+            })
+        }
+        root.addView(legacyCard, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 18 })
         root.addView(timerCategory)
         root.addView(ne555Entry)
         val calculatorTitle = TextView(this).apply {
