@@ -8,6 +8,15 @@ package com.hattel.usbtest
  * to USB and is not a complete packet/response implementation.
  */
 internal object HattelDataCodec {
+    /** Raw three-byte transition into data mode: 7E 19 mode. */
+    fun enterMode(mode: Int): ByteArray {
+        require(mode in 0..0xFF) { "mode must be an unsigned byte" }
+        return byteArrayOf(0x7E, 0x19, mode.toByte())
+    }
+
+    /** Raw two-byte transition out of data mode: 7E E7. */
+    fun exitMode(): ByteArray = byteArrayOf(0x7E, 0xE7.toByte())
+
     fun escapePayload(data: ByteArray): ByteArray {
         val output = ArrayList<Byte>(data.size + 1)
         data.forEach { value ->
