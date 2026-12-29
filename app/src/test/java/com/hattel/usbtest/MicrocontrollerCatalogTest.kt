@@ -15,6 +15,14 @@ class MicrocontrollerCatalogTest {
     }
 
     @Test
+    fun recognizesAdditionalMega48To328Variants() {
+        assertEquals("ATmega48A", MicrocontrollerCatalog.findBySignature(byteArrayOf(0x1E, 0x92.toByte(), 0x05))?.model)
+        assertEquals("ATmega88PA", MicrocontrollerCatalog.findBySignature(byteArrayOf(0x1E, 0x93.toByte(), 0x0F))?.model)
+        assertEquals("ATmega168PA", MicrocontrollerCatalog.findBySignature(byteArrayOf(0x1E, 0x94.toByte(), 0x0B))?.model)
+        assertEquals("ATmega328", MicrocontrollerCatalog.findBySignature(byteArrayOf(0x1E, 0x95.toByte(), 0x14))?.model)
+    }
+
+    @Test
     fun rejectsUnknownOrWrongLengthSignature() {
         assertNull(MicrocontrollerCatalog.findBySignature(byteArrayOf(1, 2, 3)))
         assertNull(MicrocontrollerCatalog.findBySignature(byteArrayOf(0x1E, 0x95.toByte())))
