@@ -61,14 +61,15 @@ class MainActivity : Activity() {
         val border = Color.rgb(230, 230, 235)
         val white = Color.rgb(25, 26, 32)
         val muted = Color.rgb(112, 114, 124)
+        fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
         fun card(): LinearLayout = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(18, 16, 18, 16)
+            setPadding(dp(18), dp(16), dp(18), dp(16))
             background = GradientDrawable().apply {
                 setColor(panel)
-                cornerRadius = 24f
-                setStroke(1, border)
+                cornerRadius = dp(24).toFloat()
+                setStroke(dp(1), border)
             }
         }
         fun label(text: String, size: Float = 14f, color: Int = white, bold: Boolean = false): TextView =
@@ -77,7 +78,7 @@ class MainActivity : Activity() {
                 textSize = size
                 setTextColor(color)
                 typeface = Typeface.create(if (bold) "sans-serif-medium" else "sans-serif", if (bold) Typeface.BOLD else Typeface.NORMAL)
-                setPadding(0, 4, 0, 6)
+                setPadding(0, dp(4), 0, dp(6))
             }
         fun action(text: String, onClick: () -> Unit): Button = Button(this).apply {
             this.text = text
@@ -119,7 +120,7 @@ class MainActivity : Activity() {
         val header = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(20, 16, 20, 14)
+            setPadding(dp(20), dp(16), dp(20), dp(14))
             setBackgroundColor(ink)
         }
         val mark = android.widget.ImageView(this).apply {
@@ -128,7 +129,7 @@ class MainActivity : Activity() {
             background = GradientDrawable().apply {
                 setColor(Color.rgb(242, 242, 245))
                 cornerRadius = 16f
-                setStroke(1, border)
+                setStroke(dp(1), border)
             }
             val p = (54 * resources.displayMetrics.density).toInt()
             layoutParams = LinearLayout.LayoutParams(p, p).apply { marginEnd = 14 }
@@ -148,7 +149,7 @@ class MainActivity : Activity() {
         fun scrollPage(builder: LinearLayout.() -> Unit): ScrollView {
             val body = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
-                setPadding(18, 10, 18, 22)
+                setPadding(dp(18), dp(10), dp(18), dp(22))
                 builder()
             }
             return ScrollView(this).apply {
@@ -181,10 +182,10 @@ class MainActivity : Activity() {
                         singleLine = true
                         setTextColor(white)
                         setHintTextColor(muted)
-                        setPadding(16, 8, 16, 8)
+                        setPadding(dp(16), dp(8), dp(16), dp(8))
                         background = GradientDrawable().apply {
                             setColor(panel)
-                            cornerRadius = 18f
+                            cornerRadius = dp(18).toFloat()
                             setStroke(1, border)
                         }
                         imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH
@@ -212,7 +213,7 @@ class MainActivity : Activity() {
                     addView(search, LinearLayout.LayoutParams(-1, (54 * resources.displayMetrics.density).toInt()).apply { topMargin = 16 })
                     addView(searchAction, LinearLayout.LayoutParams(-1, -2).apply { topMargin = 8; bottomMargin = 10 })
                     val prompt = card().apply {
-                        setPadding(20, 20, 20, 20)
+                        setPadding(dp(20), dp(20), dp(20), dp(20))
                         addView(label("شروع سریع", 18f, white, true))
                         addView(label("ابزار مناسب را انتخاب کن و مستقیم وارد کار شو.", 12f, muted))
                         addView(action("بررسی Firmware · Intel HEX") {
@@ -367,7 +368,7 @@ class MainActivity : Activity() {
 
         val nav = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
-            setPadding(8, 8, 8, 8)
+            setPadding(dp(8), dp(8), dp(8), dp(8))
             setBackgroundColor(Color.rgb(255, 255, 255))
             elevation = 12f
         }
@@ -378,7 +379,7 @@ class MainActivity : Activity() {
                 textSize = 12f
                 gravity = Gravity.CENTER
                 setTextColor(muted)
-                setPadding(4, 13, 4, 13)
+                setPadding(dp(4), dp(13), dp(4), dp(13))
                 isFocusable = true
                 isClickable = true
                 contentDescription = "رفتن به بخش $title"
