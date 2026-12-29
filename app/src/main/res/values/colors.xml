@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="hattel_navy">#09090B</color>
-    <color name="hattel_blue">#F5F5F7</color>
-    <color name="hattel_bg">#09090B</color>
-    <color name="hattel_card">#19191D</color>
-    <color name="hattel_text">#F5F5F7</color>
-    <color name="hattel_muted">#A5A5AD</color>
-    <color name="hattel_border">#3A3A40</color>
-    <color name="hattel_green">#B8B8C0</color>
+    <color name="hattel_navy">#191A20</color>
+    <color name="hattel_blue">#EB6923</color>
+    <color name="hattel_bg">#F7F7F9</color>
+    <color name="hattel_card">#FFFFFF</color>
+    <color name="hattel_text">#191A20</color>
+    <color name="hattel_muted">#70727C</color>
+    <color name="hattel_border">#E6E6EB</color>
+    <color name="hattel_green">#238A62</color>
 </resources>
