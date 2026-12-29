@@ -166,7 +166,48 @@ class MainActivity : Activity() {
             }
             catalogueCard.addView(divider, LinearLayout.LayoutParams(-1, 1))
         }
-        root.addView(catalogueCard, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 18 })
+        root.addView(catalogueCard, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 14 })
+
+        val signaturesCard = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(18, 16, 18, 16)
+            background = GradientDrawable().apply {
+                setColor(Color.WHITE)
+                cornerRadius = 22f
+                setStroke(1, Color.rgb(226, 232, 240))
+            }
+        }
+        val signaturesHeading = TextView(this).apply {
+            text = "پایگاه شناسه و حافظه AVR"
+            textSize = 18f
+            typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
+            setTextColor(Color.rgb(23, 43, 77))
+        }
+        signaturesCard.addView(signaturesHeading)
+        val signaturesNote = TextView(this).apply {
+            text = "جدول مرجع نرم‌افزاری؛ تا قبل از خواندن Signature از خود تراشه، مدل واقعی تأییدشده محسوب نمی‌شود."
+            textSize = 12f
+            setTextColor(Color.rgb(100, 116, 139))
+            setPadding(0, 4, 0, 10)
+        }
+        signaturesCard.addView(signaturesNote)
+        fun memoryLabel(bytes: Int?): String = bytes?.let {
+            if (it >= 1024 && it % 1024 == 0) "${it / 1024} KB" else "${it} B"
+        } ?: "نامشخص"
+        MicrocontrollerCatalog.commonAvrSignatures.forEach { signature ->
+            val details = TextView(this).apply {
+                text = "${signature.model}  ·  ${signature.bytes}\nFlash: ${memoryLabel(signature.flashBytes)}  |  EEPROM: ${memoryLabel(signature.eepromBytes)}  |  SRAM: ${memoryLabel(signature.sramBytes)}\nصفحه Flash: ${memoryLabel(signature.flashPageBytes)}  |  صفحه EEPROM: ${memoryLabel(signature.eepromPageBytes)}"
+                textSize = 12.5f
+                typeface = Typeface.create("sans-serif", Typeface.NORMAL)
+                setTextColor(Color.rgb(51, 65, 85))
+                setPadding(0, 8, 0, 8)
+            }
+            signaturesCard.addView(details)
+            signaturesCard.addView(android.view.View(this).apply {
+                setBackgroundColor(Color.rgb(226, 232, 240))
+            }, LinearLayout.LayoutParams(-1, 1))
+        }
+        root.addView(signaturesCard, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 18 })
         root.addView(timerCategory)
         root.addView(ne555Entry)
         val calculatorTitle = TextView(this).apply {
