@@ -82,6 +82,17 @@ class MainActivity : Activity() {
         root.addView(statusButton)
         root.addView(timerCategory)
         root.addView(ne555Entry)
+        val ne555Calculator = TextView(this).apply {
+            text = "محاسبه‌گر مدار آزمایش NE555 (آزمایشی، بدون اتصال به پروگرامر)\\n" +
+                "مقادیر نمونه: RA=10kΩ، RB=47kΩ، C=100µF\\n" +
+                "زمان خروجی HIGH: 3.95 ثانیه\\n" +
+                "زمان خروجی LOW: 3.26 ثانیه\\n" +
+                "دوره: 7.21 ثانیه | فرکانس: حدود 0.139Hz\\n" +
+                "این فقط محاسبه نظری است؛ نتیجه سلامت آی‌سی را تأیید نمی‌کند."
+            textSize = 14f
+            setPadding(8, 8, 8, 16)
+        }
+        root.addView(ne555Calculator)
         val scroll = ScrollView(this)
         scroll.addView(output)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
