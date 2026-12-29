@@ -85,7 +85,7 @@ class MainActivity : Activity() {
             textSize = 14f
             typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
             setTextColor(white)
-            backgroundTintList = ColorStateList.valueOf(Color.rgb(235, 105, 35))
+            backgroundTintList = ColorStateList.valueOf(Color.rgb(241, 241, 244))
             minHeight = (52 * resources.displayMetrics.density).toInt()
             setOnClickListener { onClick() }
         }
@@ -99,7 +99,10 @@ class MainActivity : Activity() {
             typeface = Typeface.create("sans-serif", Typeface.NORMAL)
             setTextIsSelectable(true)
         }
-        scanButton = action("جست‌وجوی پروگرامر USB") { scanDevices() }
+        scanButton = action("جست‌وجوی پروگرامر USB") { scanDevices() }.apply {
+            backgroundTintList = ColorStateList.valueOf(Color.rgb(235, 105, 35))
+            setTextColor(Color.WHITE)
+        }
         closeButton = action("قطع اتصال USB") {
             closePort()
             log("اتصال سریال بسته شد.")
@@ -168,12 +171,48 @@ class MainActivity : Activity() {
             content.removeAllViews()
             val view = when (page) {
                 "home" -> scrollPage {
-                    addView(label("سلام، به میزکار HNMI خوش آمدی.", 23f, white, true))
-                    addView(label("ابزارهای مهندسی، آمادهٔ کار؛ حتی وقتی پروگرامر یا میکروکنترلر در دسترس نیست.", 13f, muted))
+                    addView(label("سلام، خوش آمدی 👋", 24f, white, true))
+                    addView(label("میزکار هوشمند ابزارهای سخت‌افزاری تو", 13f, muted))
+                    val search = EditText(this@MainActivity).apply {
+                        hint = "جست‌وجوی ابزار، قطعه یا قابلیت..."
+                        textSize = 14f
+                        singleLine = true
+                        setTextColor(white)
+                        setHintTextColor(muted)
+                        setPadding(16, 8, 16, 8)
+                        background = GradientDrawable().apply {
+                            setColor(panel)
+                            cornerRadius = 18f
+                            setStroke(1, border)
+                        }
+                        imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH
+                    }
+                    val searchAction = action("جست‌وجو") {
+                        val query = search.text.toString().trim().lowercase()
+                        when {
+                            query.contains("555") || query.contains("تایمر") -> showPage("ne555")
+                            query.contains("avr") || query.contains("امگا") -> showPage("avr")
+                            query.contains("8051") -> showPage("8051")
+                            query.contains("قطعه") || query.contains("میکرو") -> showPage("parts")
+                            query.contains("آزمایش") || query.contains("lab") -> showPage("lab")
+                            query.contains("قابلیت") || query.contains("امکانات") -> showPage("features")
+                            query.contains("hex") || query.contains("firmware") || query.contains("فریم") -> {
+                                val picker = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                                    addCategory(Intent.CATEGORY_OPENABLE)
+                                    type = "*/*"
+                                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                }
+                                startActivityForResult(picker, REQUEST_HEX_FILE)
+                            }
+                            else -> log("موردی با این عبارت پیدا نشد. از دسته‌بندی‌های پایین استفاده کن.")
+                        }
+                    }
+                    addView(search, LinearLayout.LayoutParams(-1, (54 * resources.displayMetrics.density).toInt()).apply { topMargin = 16 })
+                    addView(searchAction, LinearLayout.LayoutParams(-1, -2).apply { topMargin = 8; bottomMargin = 10 })
                     val prompt = card().apply {
                         setPadding(20, 20, 20, 20)
-                        addView(label("امروز روی چه چیزی کار می‌کنیم؟", 19f, white, true))
-                        addView(label("یک مسیر را انتخاب کن؛ نتیجه و محدودیت هر عملیات شفاف نمایش داده می‌شود.", 12f, muted))
+                        addView(label("شروع سریع", 18f, white, true))
+                        addView(label("ابزار مناسب را انتخاب کن و مستقیم وارد کار شو.", 12f, muted))
                         addView(action("بررسی Firmware · Intel HEX") {
                             val picker = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
                                 addCategory(Intent.CATEGORY_OPENABLE)
@@ -185,12 +224,19 @@ class MainActivity : Activity() {
                         addView(action("آزمایشگاه آفلاین · ATmega16") { showPage("lab") },
                             LinearLayout.LayoutParams(-1, -2).apply { topMargin = 8 })
                     }
-                    addView(prompt, LinearLayout.LayoutParams(-1, -2).apply { topMargin = 18; bottomMargin = 18 })
-                    addView(label("اتصال سخت‌افزار", 15f, white, true))
+                    addView(prompt, LinearLayout.LayoutParams(-1, -2).apply { topMargin = 14; bottomMargin = 18 })
+                    addView(label("دسترسی سریع", 16f, white, true))
+                    val shortcuts = LinearLayout(this@MainActivity).apply {
+                        orientation = LinearLayout.HORIZONTAL
+                        addView(action("کتابخانه قطعات") { showPage("parts") }, LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = 6 })
+                        addView(action("آزمایشگاه") { showPage("lab") }, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = 6 })
+                    }
+                    addView(shortcuts, LinearLayout.LayoutParams(-1, -2).apply { topMargin = 8; bottomMargin = 16 })
+                    addView(label("اتصال سخت‌افزار", 16f, white, true))
                     addView(scanButton, LinearLayout.LayoutParams(-1, -2).apply { topMargin = 8; bottomMargin = 8 })
                     addView(statusButton, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 8 })
                     addView(closeButton, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 16 })
-                    addView(label("آخرین فعالیت", 15f, white, true))
+                    addView(label("گزارش و وضعیت", 16f, white, true))
                     val logCard = card()
                     logCard.addView(output)
                     addView(logCard, LinearLayout.LayoutParams(-1, -2).apply { topMargin = 8 })
@@ -321,6 +367,7 @@ class MainActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             setPadding(8, 8, 8, 8)
             setBackgroundColor(Color.rgb(255, 255, 255))
+            elevation = 12f
         }
         listOf("home" to "خانه", "lab" to "آزمایشگاه", "parts" to "قطعات", "features" to "قابلیت‌ها", "avr" to "AVR").forEach { (key, title) ->
             val b = TextView(this).apply {
