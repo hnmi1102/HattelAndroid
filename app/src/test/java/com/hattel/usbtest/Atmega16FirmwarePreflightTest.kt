@@ -19,7 +19,7 @@ class Atmega16FirmwarePreflightTest {
     }
 
     @Test fun rejectsAddressOutside16KbFlash() {
-        val line = ":01004000427D\n:00000001FF"
+        val line = ":01400000427D\n:00000001FF"
         val image = IntelHexParser.parse(line)
         assertFalse(Atmega16FirmwarePreflight.validateFlashImage(image).fits)
     }
