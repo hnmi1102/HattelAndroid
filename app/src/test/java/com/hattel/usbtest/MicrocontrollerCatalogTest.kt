@@ -23,6 +23,20 @@ class MicrocontrollerCatalogTest {
     }
 
     @Test
+    fun catalogProvidesVerifiedMemoryGeometryForMega48To328() {
+        val mega48 = MicrocontrollerCatalog.findBySignature(byteArrayOf(0x1E, 0x92.toByte(), 0x05))
+        assertEquals(256, mega48?.eepromBytes)
+        assertEquals(512, mega48?.sramBytes)
+        assertEquals(64, mega48?.flashPageBytes)
+        assertEquals(4, mega48?.eepromPageBytes)
+
+        val mega328 = MicrocontrollerCatalog.findBySignature(byteArrayOf(0x1E, 0x95.toByte(), 0x0F))
+        assertEquals(1024, mega328?.eepromBytes)
+        assertEquals(2048, mega328?.sramBytes)
+        assertEquals(128, mega328?.flashPageBytes)
+    }
+
+    @Test
     fun rejectsUnknownOrWrongLengthSignature() {
         assertNull(MicrocontrollerCatalog.findBySignature(byteArrayOf(1, 2, 3)))
         assertNull(MicrocontrollerCatalog.findBySignature(byteArrayOf(0x1E, 0x95.toByte())))
