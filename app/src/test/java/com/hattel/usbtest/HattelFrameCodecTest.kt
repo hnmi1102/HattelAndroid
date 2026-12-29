@@ -22,6 +22,15 @@ class HattelFrameCodecTest {
         )
     }
 
+    @Test
+    fun encodesObservedGetMemoryCommandShape() {
+        val actual = HattelFrameCodec.encode(0xA1, byteArrayOf(0x36))
+        assertArrayEquals(
+            byteArrayOf(0x7E, 0xA1.toByte(), 0x36),
+            actual
+        )
+    }
+
     @Test(expected = IllegalArgumentException::class)
     fun rejectsCommandOutsideByteRange() {
         HattelFrameCodec.encode(0x100)
