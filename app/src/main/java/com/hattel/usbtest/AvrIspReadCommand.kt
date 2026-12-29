@@ -68,4 +68,13 @@ internal object AvrIspReadCommand {
         2 -> byteArrayOf(0x50, 0x08, 0x00, 0x00)
         else -> throw IllegalArgumentException("Fuse index must be 0 (low), 1 (high), or 2 (extended)")
     }
+
+    /**
+     * Select an extended Flash address bank. V101 emits this instruction when
+     * the Flash memory spans beyond the first 128 KiB address window.
+     */
+    fun flashExtendedAddress(bank: Int): ByteArray {
+        byteValue(bank, "Flash extended address bank")
+        return byteArrayOf(0x4D, 0x00, bank.toByte(), 0x00)
+    }
 }
