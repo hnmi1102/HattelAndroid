@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="hattel_navy">#14263D</color>
+    <color name="hattel_blue">#2563EB</color>
+    <color name="hattel_bg">#F3F6FA</color>
+    <color name="hattel_card">#FFFFFF</color>
+    <color name="hattel_text">#172B4D</color>
+    <color name="hattel_muted">#64748B</color>
+    <color name="hattel_border">#E2E8F0</color>
+    <color name="hattel_green">#15803D</color>
+</resources>
