@@ -1,5 +1,7 @@
 package com.hattel.usbtest
 
+import java.io.ByteArrayInputStream
+
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -14,6 +16,18 @@ class IntelHexParserTest {
         assertEquals(0x103L, image.highestAddress)
         assertEquals(1, image.bytes[0x100L]?.toInt()?.and(0xFF))
         assertEquals(4, image.bytes[0x103L]?.toInt()?.and(0xFF))
+    }
+
+    @Test
+    fun readsAsciiWithExplicitSizeLimit() {
+        val content = ":00000001FF"
+        assertEquals(
+            content,
+            IntelHexParser.readAscii(ByteArrayInputStream(content.toByteArray(Charsets.US_ASCII)), 32)
+        )
+        assertThrows(IllegalArgumentException::class.java) {
+            IntelHexParser.readAscii(ByteArrayInputStream(content.toByteArray(Charsets.US_ASCII)), 4)
+        }
     }
 
     @Test
