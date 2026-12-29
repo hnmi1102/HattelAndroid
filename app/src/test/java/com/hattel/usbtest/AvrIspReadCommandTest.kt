@@ -61,4 +61,18 @@ class AvrIspReadCommandTest {
             AvrIspReadCommand.signatureByte(256)
         }
     }
+
+    @Test
+    fun fuseReadCommandsMatchV101Table() {
+        assertArrayEquals(byteArrayOf(0x50, 0x00, 0x00, 0x00), AvrIspReadCommand.fuseByte(0))
+        assertArrayEquals(byteArrayOf(0x58, 0x08, 0x00, 0x00), AvrIspReadCommand.fuseByte(1))
+        assertArrayEquals(byteArrayOf(0x50, 0x08, 0x00, 0x00), AvrIspReadCommand.fuseByte(2))
+    }
+
+    @Test
+    fun rejectsUnknownFuseIndex() {
+        assertThrows(IllegalArgumentException::class.java) {
+            AvrIspReadCommand.fuseByte(3)
+        }
+    }
 }
