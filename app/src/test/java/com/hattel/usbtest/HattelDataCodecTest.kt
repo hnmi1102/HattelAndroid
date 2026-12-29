@@ -24,4 +24,16 @@ class HattelDataCodecTest {
     fun handlesEmptyPayload() {
         assertArrayEquals(byteArrayOf(), HattelDataCodec.escapePayload(byteArrayOf()))
     }
+
+    @Test
+    fun buildsRawZifAndIdcModeTransitions() {
+        assertArrayEquals(byteArrayOf(0x7E, 0x19, 0x00), HattelDataCodec.enterMode(AvrIspMode.ZIF))
+        assertArrayEquals(byteArrayOf(0x7E, 0x19, 0x15), HattelDataCodec.enterMode(AvrIspMode.IDC))
+        assertArrayEquals(byteArrayOf(0x7E, 0xE7.toByte()), HattelDataCodec.exitMode())
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun rejectsInvalidMode() {
+        HattelDataCodec.enterMode(256)
+    }
 }
