@@ -154,6 +154,11 @@ class MainActivity : Activity() {
 
         lateinit var showPage: (String) -> Unit
         showPage = { page ->
+            // These controls are shared across pages; detach them before rebuilding
+            // the home view so navigating away and back cannot cause "already has a parent".
+            listOf(scanButton, statusButton, closeButton, output).forEach { view ->
+                (view.parent as? android.view.ViewGroup)?.removeView(view)
+            }
             content.removeAllViews()
             val view = when (page) {
                 "home" -> scrollPage {
