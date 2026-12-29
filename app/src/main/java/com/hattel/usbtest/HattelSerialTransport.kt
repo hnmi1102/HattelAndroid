@@ -14,7 +14,7 @@ internal interface HattelBytePort {
 }
 
 /**
- * V101-compatible command transport for the Hattel serial link.
+ * V101/V103-compatible command transport for the Hattel serial link.
  *
  * This currently exposes only the non-destructive controller status check:
  * A2 37 04, then A1 36, then one response byte. It does not enter AVR data mode,
@@ -55,7 +55,7 @@ internal class HattelSerialTransport(private val port: HattelBytePort) {
     }
 
     /**
-     * Mirrors the non-target portion of V101 Controller.Initialize.
+     * Mirrors the non-target controller initialization path confirmed in V101 and V103.
      * A status byte of 0x0B is the success value checked by V101.
      */
     fun checkControllerStatus(): Int {
