@@ -117,6 +117,20 @@ class MainActivity : Activity() {
         root.addView(closeButton, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 6 })
         root.addView(statusButton, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 16 })
 
+        val hexButton = Button(this).apply {
+            text = "انتخاب و اعتبارسنجی فایل Firmware (Intel HEX)"
+            isAllCaps = false
+            textSize = 14f
+            setOnClickListener {
+                val picker = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                    addCategory(Intent.CATEGORY_OPENABLE)
+                    type = "*/*"
+                }
+                startActivityForResult(picker, REQUEST_HEX_FILE)
+            }
+        }
+        root.addView(hexButton, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 16 })
+
         val catalogueCard = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(18, 16, 18, 16)
