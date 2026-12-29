@@ -162,23 +162,49 @@ class MainActivity : Activity() {
             content.removeAllViews()
             val view = when (page) {
                 "home" -> scrollPage {
-                    addView(sectionCard("ابزار مهندسی الکترونیک", "شناسایی، بررسی و برنامه‌ریزی قطعات؛ با نمایش شفاف قابلیت‌های فعال و در دست توسعه."), LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 14 })
-                    addView(label("عملیات اصلی", 16f, white, true))
-                    addView(scanButton, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 8; topMargin = 8 })
+                    addView(label("سلام، به میزکار HNMI خوش آمدی.", 23f, white, true))
+                    addView(label("ابزارهای مهندسی، آمادهٔ کار؛ حتی وقتی پروگرامر یا میکروکنترلر در دسترس نیست.", 13f, muted))
+                    val prompt = card().apply {
+                        setPadding(20, 20, 20, 20)
+                        addView(label("امروز روی چه چیزی کار می‌کنیم؟", 19f, white, true))
+                        addView(label("یک مسیر را انتخاب کن؛ نتیجه و محدودیت هر عملیات شفاف نمایش داده می‌شود.", 12f, muted))
+                        addView(action("بررسی Firmware · Intel HEX") {
+                            val picker = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                                addCategory(Intent.CATEGORY_OPENABLE)
+                                type = "*/*"
+                            }
+                            startActivityForResult(picker, REQUEST_HEX_FILE)
+                        }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = 12 })
+                        addView(action("آزمایشگاه آفلاین · ATmega16") { showPage("lab") },
+                            LinearLayout.LayoutParams(-1, -2).apply { topMargin = 8 })
+                    }
+                    addView(prompt, LinearLayout.LayoutParams(-1, -2).apply { topMargin = 18; bottomMargin = 18 })
+                    addView(label("اتصال سخت‌افزار", 15f, white, true))
+                    addView(scanButton, LinearLayout.LayoutParams(-1, -2).apply { topMargin = 8; bottomMargin = 8 })
                     addView(statusButton, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 8 })
-                    addView(closeButton, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 14 })
-                    addView(action("انتخاب و بررسی فایل Firmware  ·  Intel HEX") {
+                    addView(closeButton, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 16 })
+                    addView(label("آخرین فعالیت", 15f, white, true))
+                    val logCard = card()
+                    logCard.addView(output)
+                    addView(logCard, LinearLayout.LayoutParams(-1, -2).apply { topMargin = 8 })
+                    addView(label("HNMI  ·  محیط مهندسی آفلاین و سخت‌افزاری", 10f, muted),
+                        LinearLayout.LayoutParams(-1, -2).apply { topMargin = 18 })
+                }
+                "lab" -> scrollPage {
+                    addView(label("آزمایشگاه آفلاین", 23f, white, true))
+                    addView(label("بدون اتصال تراشه؛ برای توسعه و بررسی فایل‌ها و منطق نرم‌افزار.", 13f, muted))
+                    addView(sectionCard("تراشهٔ مرجع: ATmega16", "Signature مرجع: 1E 94 03\nFlash: 16 KB  ·  EEPROM: 512 B  ·  SRAM: 1 KB\nصفحه Flash: 128 B\nاین اطلاعات پروفایل دیتاشیت است، نه تشخیص سخت‌افزاری."), LinearLayout.LayoutParams(-1, -2).apply { topMargin = 14 })
+                    addView(sectionCard("تست‌های خودکار", "Parser فایل HEX، کنترل checksum، آدرس‌ها، Signature plan و کدک بایت‌های پروتکل در CI آزمایش می‌شوند."), LinearLayout.LayoutParams(-1, -2).apply { topMargin = 10 })
+                    addView(sectionCard("شبیه‌سازی چه چیزی نیست؟", "این نسخه هنوز اجرای واقعی کد AVR یا شبیه‌سازی چرخه‌به‌چرخهٔ CPU را انجام نمی‌دهد. برای آن باید موتور شبیه‌ساز AVR به اپ اضافه و با آزمون‌های مستقل اعتبارسنجی شود."), LinearLayout.LayoutParams(-1, -2).apply { topMargin = 10 })
+                    addView(action("انتخاب Firmware برای بررسی ATmega16") {
                         val picker = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
                             addCategory(Intent.CATEGORY_OPENABLE)
                             type = "*/*"
                         }
                         startActivityForResult(picker, REQUEST_HEX_FILE)
-                    }, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 14 })
-                    addView(sectionCard("وضعیت فعلی", "اتصال USB و بررسی کنترلر در دسترس است. خواندن Signature واقعی و عملیات حافظه هنوز در مرحله توسعه پروتکل هستند."), LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 14 })
-                    val logCard = card()
-                    logCard.addView(label("گزارش عملیات", 16f, white, true))
-                    logCard.addView(output)
-                    addView(logCard, LinearLayout.LayoutParams(-1, -2))
+                    }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = 14 })
+                    addView(action("بازگشت به خانه") { showPage("home") },
+                        LinearLayout.LayoutParams(-1, -2).apply { topMargin = 8 })
                 }
                 "parts" -> scrollPage {
                     addView(label("کتابخانه قطعات", 21f, white, true))
@@ -288,7 +314,7 @@ class MainActivity : Activity() {
             setPadding(8, 8, 8, 8)
             setBackgroundColor(Color.rgb(20, 20, 23))
         }
-        listOf("home" to "خانه", "parts" to "قطعات", "features" to "قابلیت‌ها", "avr" to "AVR").forEach { (key, title) ->
+        listOf("home" to "خانه", "lab" to "آزمایشگاه", "parts" to "قطعات", "features" to "قابلیت‌ها", "avr" to "AVR").forEach { (key, title) ->
             val b = TextView(this).apply {
                 text = title
                 textSize = 12f
@@ -317,7 +343,8 @@ class MainActivity : Activity() {
             val image = IntelHexParser.parse(source)
             val low = image.lowestAddress?.let { "0x%08X".format(it) } ?: "—"
             val high = image.highestAddress?.let { "0x%08X".format(it) } ?: "—"
-            log("فایل Intel HEX معتبر است.\nبایت‌های داده: ${image.byteCount}\nمحدوده آدرس: $low تا $high\nآدرس شروع خطی: ${image.startLinearAddress?.let { "0x%08X".format(it) } ?: "ثبت نشده"}\nاین فقط اعتبارسنجی فایل است؛ هنوز هیچ ارتباطی با تراشه یا عملیات نوشتن انجام نشده است.")
+            val targetCheck = Atmega16FirmwarePreflight.validateFlashImage(image)
+            log("فایل Intel HEX از نظر ساختار معتبر است.\nبایت‌های داده: ${image.byteCount}\nمحدوده آدرس: $low تا $high\nآدرس شروع خطی: ${image.startLinearAddress?.let { "0x%08X".format(it) } ?: "ثبت نشده"}\n\nبررسی هدف ATmega16: ${targetCheck.message}\n\nاین فقط پیش‌بررسی آفلاین است؛ هیچ ارتباطی با تراشه یا عملیات نوشتن انجام نشده است.")
         } catch (e: Exception) {
             log("فایل Firmware رد شد: ${e.message ?: e.javaClass.simpleName}\nهیچ داده‌ای به پروگرامر یا میکروکنترلر ارسال نشده است.")
         }
