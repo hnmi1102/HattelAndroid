@@ -179,7 +179,7 @@ class MainActivity : Activity() {
                     val search = EditText(this@MainActivity).apply {
                         hint = "جست‌وجوی ابزار، قطعه یا قابلیت..."
                         textSize = 14f
-                        singleLine = true
+                        isSingleLine = true
                         setTextColor(white)
                         setHintTextColor(muted)
                         setPadding(dp(16), dp(8), dp(16), dp(8))
