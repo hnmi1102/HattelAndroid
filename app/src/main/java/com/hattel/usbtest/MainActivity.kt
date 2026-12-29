@@ -23,6 +23,10 @@ import com.hoho.android.usbserial.driver.UsbSerialPort
 import com.hoho.android.usbserial.driver.UsbSerialProber
 
 class MainActivity : Activity() {
+    companion object {
+        private const val REQUEST_HEX_FILE = 4107
+    }
+
     private lateinit var usbManager: UsbManager
     private lateinit var output: TextView
     private lateinit var scanButton: Button
