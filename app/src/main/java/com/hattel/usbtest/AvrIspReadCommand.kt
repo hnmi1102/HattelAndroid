@@ -57,4 +57,15 @@ internal object AvrIspReadCommand {
 
     /** Read the lock byte. */
     fun lockByte(): ByteArray = byteArrayOf(0x58, 0x00, 0x00, 0x00)
+
+    /**
+     * Read a fuse byte using the V101 fuseRead table.
+     * Index 0=low, 1=high, 2=extended. This does not write any fuse.
+     */
+    fun fuseByte(index: Int): ByteArray = when (index) {
+        0 -> byteArrayOf(0x50, 0x00, 0x00, 0x00)
+        1 -> byteArrayOf(0x58, 0x08, 0x00, 0x00)
+        2 -> byteArrayOf(0x50, 0x08, 0x00, 0x00)
+        else -> throw IllegalArgumentException("Fuse index must be 0 (low), 1 (high), or 2 (extended)")
+    }
 }
