@@ -219,6 +219,23 @@ class MainActivity : Activity() {
         log("کابل OTG و پروگرامر را وصل کنید، سپس جست‌وجوی USB را بزنید.\nپس از اتصال می‌توانید وضعیت خود کنترلر Hattel را بررسی کنید؛ این تست به آی‌سی داخل سوکت فرمان پروگرام نمی‌دهد.")
     }
 
+    @Deprecated("Legacy activity result API used for compatibility with Activity base class")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != REQUEST_HEX_FILE || resultCode != RESULT_OK) return
+        val uri = data?.data ?: return
+        try {
+            val source = contentResolver.openInputStream(uri)?.bufferedReader(Charsets.US_ASCII)?.use { it.readText() }
+                ?: throw IllegalStateException("خواندن فایل انتخاب‌شده ممکن نشد")
+            val image = IntelHexParser.parse(source)
+            val low = image.lowestAddress?.let { "0x%08X".format(it) } ?: "—"
+            val high = image.highestAddress?.let { "0x%08X".format(it) } ?: "—"
+            log("فایل Intel HEX معتبر است.\nبایت‌های داده: ${image.byteCount}\nمحدوده آدرس: $low تا $high\nآدرس شروع خطی: ${image.startLinearAddress?.let { "0x%08X".format(it) } ?: "ثبت نشده"}\nاین فقط اعتبارسنجی فایل است؛ هنوز هیچ ارتباطی با تراشه یا عملیات نوشتن انجام نشده است.")
+        } catch (e: Exception) {
+            log("فایل Firmware رد شد: ${e.message ?: e.javaClass.simpleName}\nهیچ داده‌ای به پروگرامر یا میکروکنترلر ارسال نشده است.")
+        }
+    }
+
     private fun scanDevices() {
         if (checkingController) return
         closePort()
