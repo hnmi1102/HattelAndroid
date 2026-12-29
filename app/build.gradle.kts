@@ -9,8 +9,8 @@ android {
         applicationId = "com.hattel.usbtest"
         minSdk = 23
         targetSdk = 28
-        versionCode = 5
-        versionName = "1.4-ne555-calculator"
+        versionCode = 6
+        versionName = "1.5-mcu-dashboard"
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
