@@ -50,10 +50,17 @@ internal object MicrocontrollerCatalog {
     // Common, well-known 3-byte AVR signatures. This is a lookup table only:
     // a signature is meaningful only after a validated ISP transaction.
     val commonAvrSignatures = listOf(
+        AvrSignature("1E 92 05", "ATmega48A", 4 * 1024),
+        AvrSignature("1E 92 0A", "ATmega48PA", 4 * 1024),
         AvrSignature("1E 93 07", "ATmega8", 8 * 1024),
+        AvrSignature("1E 93 0A", "ATmega88A", 8 * 1024),
+        AvrSignature("1E 93 0F", "ATmega88PA", 8 * 1024),
         AvrSignature("1E 94 03", "ATmega16", 16 * 1024),
+        AvrSignature("1E 94 06", "ATmega168A", 16 * 1024),
+        AvrSignature("1E 94 0B", "ATmega168PA", 16 * 1024),
         AvrSignature("1E 95 02", "ATmega32", 32 * 1024),
         AvrSignature("1E 95 0F", "ATmega328P", 32 * 1024),
+        AvrSignature("1E 95 14", "ATmega328", 32 * 1024),
         AvrSignature("1E 93 0B", "ATtiny85", 8 * 1024),
         AvrSignature("1E 90 07", "ATtiny13", 1024)
     )
