@@ -1,5 +1,8 @@
 package com.hattel.usbtest
 
+import java.io.ByteArrayOutputStream
+import java.io.InputStream
+
 /**
  * Strict Intel HEX preflight parser.
  *
@@ -17,7 +20,27 @@ internal data class IntelHexImage(
 }
 
 internal object IntelHexParser {
+    const val MAX_FILE_BYTES: Int = 8 * 1024 * 1024
+
+    /** Reads ASCII HEX safely without allowing an unbounded file allocation. */
+    fun readAscii(input: InputStream, maxBytes: Int = MAX_FILE_BYTES): String {
+        require(maxBytes in 1..MAX_FILE_BYTES) { "maxBytes must be between 1 and 8 MiB" }
+        val output = ByteArrayOutputStream()
+        val buffer = ByteArray(8192)
+        var total = 0
+        while (true) {
+            val count = input.read(buffer)
+            if (count < 0) break
+            if (count == 0) continue
+            total += count
+            require(total <= maxBytes) { "Intel HEX file exceeds the $maxBytes-byte safety limit" }
+            output.write(buffer, 0, count)
+        }
+        return String(output.toByteArray(), Charsets.US_ASCII)
+    }
+
     fun parse(source: String): IntelHexImage {
+        require(source.length <= MAX_FILE_BYTES) { "Intel HEX text exceeds the 8 MiB safety limit" }
         val memory = linkedMapOf<Long, Byte>()
         var addressBase = 0L
         var startLinear: Long? = null
