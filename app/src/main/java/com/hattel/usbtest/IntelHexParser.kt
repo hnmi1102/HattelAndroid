@@ -25,10 +25,13 @@ internal object IntelHexParser {
         var sawEof = false
 
         source.lineSequence().forEachIndexed { lineIndex, raw ->
-            val line = raw.trim()
-            if (line.isEmpty()) return@forEachIndexed
+            val trimmed = raw.trim()
+            if (trimmed.isEmpty()) return@forEachIndexed
+            // Microchip HEX tools permit comment text before a record, and comment-only lines.
+            val colon = trimmed.indexOf(':')
+            if (colon < 0) return@forEachIndexed
+            val line = trimmed.substring(colon)
             require(!sawEof) { "Data found after EOF at line ${lineIndex + 1}" }
-            require(line.startsWith(":")) { "Missing ':' at line ${lineIndex + 1}" }
             require(line.length >= 11 && line.length % 2 == 1) {
                 "Invalid record length at line ${lineIndex + 1}"
             }
@@ -47,6 +50,7 @@ internal object IntelHexParser {
 
             when (type) {
                 0x00 -> {
+                    require(count > 0) { "Empty data record at line ${lineIndex + 1}" }
                     require(address + count <= 0x10000) {
                         "Data record crosses 64 KiB boundary at line ${lineIndex + 1}"
                     }
