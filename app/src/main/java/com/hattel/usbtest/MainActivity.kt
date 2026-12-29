@@ -66,10 +66,22 @@ class MainActivity : Activity() {
             isEnabled = false
             setOnClickListener { checkController() }
         }
+        val timerCategory = TextView(this).apply {
+            text = "دسته قطعات: آی‌سی‌های تایمر"
+            textSize = 18f
+            setPadding(0, 20, 0, 4)
+        }
+        val ne555Entry = TextView(this).apply {
+            text = "NE555P — تایمر 555، بسته‌بندی DIP-8\nوضعیت: به فهرست قطعات اضافه شد؛ تست و تشخیص سخت‌افزاری هنوز فعال نشده است."
+            textSize = 15f
+            setPadding(8, 8, 8, 16)
+        }
         root.addView(title)
         root.addView(scanButton)
         root.addView(closeButton)
         root.addView(statusButton)
+        root.addView(timerCategory)
+        root.addView(ne555Entry)
         val scroll = ScrollView(this)
         scroll.addView(output)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
