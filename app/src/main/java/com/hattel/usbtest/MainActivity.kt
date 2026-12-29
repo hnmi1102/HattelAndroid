@@ -284,7 +284,7 @@ class MainActivity : Activity() {
         if (requestCode != REQUEST_HEX_FILE || resultCode != RESULT_OK) return
         val uri = data?.data ?: return
         try {
-            val source = contentResolver.openInputStream(uri)?.bufferedReader(Charsets.US_ASCII)?.use { it.readText() }
+            val source = contentResolver.openInputStream(uri)?.use { IntelHexParser.readAscii(it) }
                 ?: throw IllegalStateException("خواندن فایل انتخاب‌شده ممکن نشد")
             val image = IntelHexParser.parse(source)
             val low = image.lowestAddress?.let { "0x%08X".format(it) } ?: "—"
