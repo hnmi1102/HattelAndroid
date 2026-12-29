@@ -1,11 +1,10 @@
 package com.hattel.usbtest
 
 /**
- * Encoder for the legacy Hattel command framing observed in the V101 Windows binary.
+ * Encoder for the Hattel command framing confirmed by disassembly of V101 and V103.
  *
- * This class is intentionally not connected to the USB port. The V101 framing must
- * be confirmed against V103 and the target programmer firmware before any command
- * is sent to hardware.
+ * This class is intentionally not connected to the USB port. The framing is confirmed in both binaries, but the complete handshake and firmware
+ * compatibility are not yet verified. This encoder remains disconnected from USB.
  */
 internal object HattelFrameCodec {
     private const val FRAME_MARKER: Int = 0x7E
