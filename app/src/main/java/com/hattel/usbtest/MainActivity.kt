@@ -110,7 +110,7 @@ class MainActivity : Activity() {
                 val rb = rbField.text.toString().trim().toDouble() * 1_000.0
                 val cap = capField.text.toString().trim().toDouble() * 1e-6
                 val result = Ne555AstableCalculator.calculate(ra, rb, cap)
-                calculationResult.text = "HIGH: %.3f s | LOW: %.3f s\\nدوره: %.3f s | فرکانس: %.5f Hz\\nچرخه کاری HIGH: %.1f%%\\nاین محاسبه نظری است و سلامت آی‌سی را تأیید نمی‌کند.".format(result.highSeconds, result.lowSeconds, result.periodSeconds, result.frequencyHz, result.outputHighDutyCycle * 100.0)
+                calculationResult.text = "HIGH: %.3f s | LOW: %.3f s\nدوره: %.3f s | فرکانس: %.5f Hz\nچرخه کاری HIGH: %.1f%%\nاین محاسبه نظری است و سلامت آی‌سی را تأیید نمی‌کند.".format(result.highSeconds, result.lowSeconds, result.periodSeconds, result.frequencyHz, result.outputHighDutyCycle * 100.0)
             } catch (_: Exception) {
                 calculationResult.text = "ورودی نامعتبر است؛ هر سه مقدار باید عددی و بزرگ‌تر از صفر باشند."
             }
