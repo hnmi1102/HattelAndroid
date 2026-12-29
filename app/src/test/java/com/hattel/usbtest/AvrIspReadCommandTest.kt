@@ -75,4 +75,12 @@ class AvrIspReadCommandTest {
             AvrIspReadCommand.fuseByte(3)
         }
     }
+
+    @Test
+    fun extendedFlashAddressUses4DInstruction() {
+        assertArrayEquals(
+            byteArrayOf(0x4D, 0x00, 0x01, 0x00),
+            AvrIspReadCommand.flashExtendedAddress(1)
+        )
+    }
 }
