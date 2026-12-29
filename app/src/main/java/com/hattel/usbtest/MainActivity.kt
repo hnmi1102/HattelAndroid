@@ -11,6 +11,7 @@ import android.hardware.usb.UsbManager
 import android.os.Bundle
 import android.view.Gravity
 import android.widget.Button
+import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -82,17 +83,44 @@ class MainActivity : Activity() {
         root.addView(statusButton)
         root.addView(timerCategory)
         root.addView(ne555Entry)
-        val ne555Calculator = TextView(this).apply {
-            text = "محاسبه‌گر مدار آزمایش NE555 (آزمایشی، بدون اتصال به پروگرامر)\\n" +
-                "مقادیر نمونه: RA=10kΩ، RB=47kΩ، C=100µF\\n" +
-                "زمان خروجی HIGH: 3.95 ثانیه\\n" +
-                "زمان خروجی LOW: 3.26 ثانیه\\n" +
-                "دوره: 7.21 ثانیه | فرکانس: حدود 0.139Hz\\n" +
-                "این فقط محاسبه نظری است؛ نتیجه سلامت آی‌سی را تأیید نمی‌کند."
-            textSize = 14f
-            setPadding(8, 8, 8, 16)
+        val calculatorTitle = TextView(this).apply {
+            text = "محاسبه‌گر مدار astable برای NE555 (فقط محاسبه، بدون اتصال سخت‌افزاری)"
+            textSize = 16f
+            setPadding(8, 12, 8, 4)
         }
-        root.addView(ne555Calculator)
+        fun numericField(hintText: String, initial: String): EditText =
+            EditText(this).apply {
+                hint = hintText
+                setText(initial)
+                inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL
+                setSingleLine(true)
+            }
+        val raField = numericField("RA بر حسب کیلو‌اهم", "10")
+        val rbField = numericField("RB بر حسب کیلو‌اهم", "47")
+        val capField = numericField("C بر حسب میکروفاراد", "100")
+        val calculateButton = Button(this).apply { text = "محاسبه زمان و فرکانس NE555" }
+        val calculationResult = TextView(this).apply {
+            text = "مقادیر نمونه: RA=10kΩ، RB=47kΩ، C=100µF"
+            textSize = 14f
+            setPadding(8, 4, 8, 16)
+        }
+        calculateButton.setOnClickListener {
+            try {
+                val ra = raField.text.toString().trim().toDouble() * 1_000.0
+                val rb = rbField.text.toString().trim().toDouble() * 1_000.0
+                val cap = capField.text.toString().trim().toDouble() * 1e-6
+                val result = Ne555AstableCalculator.calculate(ra, rb, cap)
+                calculationResult.text = "HIGH: %.3f s | LOW: %.3f s\\nدوره: %.3f s | فرکانس: %.5f Hz\\nچرخه کاری HIGH: %.1f%%\\nاین محاسبه نظری است و سلامت آی‌سی را تأیید نمی‌کند.".format(result.highSeconds, result.lowSeconds, result.periodSeconds, result.frequencyHz, result.outputHighDutyCycle * 100.0)
+            } catch (_: Exception) {
+                calculationResult.text = "ورودی نامعتبر است؛ هر سه مقدار باید عددی و بزرگ‌تر از صفر باشند."
+            }
+        }
+        root.addView(calculatorTitle)
+        root.addView(raField)
+        root.addView(rbField)
+        root.addView(capField)
+        root.addView(calculateButton)
+        root.addView(calculationResult)
         val scroll = ScrollView(this)
         scroll.addView(output)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
