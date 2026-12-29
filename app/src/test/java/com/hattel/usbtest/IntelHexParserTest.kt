@@ -10,10 +10,10 @@ class IntelHexParserTest {
             ":0401000001020304F1\n:00000001FF"
         )
         assertEquals(4, image.byteCount)
-        assertEquals(0x01L, image.lowestAddress)
-        assertEquals(0x04L, image.highestAddress)
-        assertEquals(1, image.bytes[0x01L]?.toInt()?.and(0xFF))
-        assertEquals(4, image.bytes[0x04L]?.toInt()?.and(0xFF))
+        assertEquals(0x100L, image.lowestAddress)
+        assertEquals(0x103L, image.highestAddress)
+        assertEquals(1, image.bytes[0x100L]?.toInt()?.and(0xFF))
+        assertEquals(4, image.bytes[0x103L]?.toInt()?.and(0xFF))
     }
 
     @Test
