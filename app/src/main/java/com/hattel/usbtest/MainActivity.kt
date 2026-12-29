@@ -94,10 +94,10 @@ class MainActivity : Activity() {
             val connection = usbManager.openDevice(device) ?: throw IllegalStateException("باز کردن دستگاه ناموفق بود")
             val port = driver.ports.firstOrNull() ?: throw IllegalStateException("پورت سریال وجود ندارد")
             port.open(connection)
+            openedPort = port
             // V103 binary disassembly confirms 500000 baud, 8 data bits, no parity, 1 stop bit.
             // Setting UART parameters is not a programmer command and sends no protocol bytes.
             port.setParameters(500000, UsbSerialPort.DATABITS_8, UsbSerialPort.STOPBITS_1, UsbSerialPort.PARITY_NONE)
-            openedPort = port
             log("اتصال USB/سریال برقرار شد.\nVID: %04X  PID: %04X\nتنظیم سریال: 500000 baud، 8N1\nپورت آماده است؛ هنوز هیچ فرمانی به پروگرامر ارسال نشده است.".format(device.vendorId, device.productId))
         } catch (e: Exception) {
             closePort()
